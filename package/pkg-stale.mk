@@ -138,6 +138,12 @@ show-stale-cmd = \
 		$(foreach n,$(filter-out $(BUILD_RECORDS_ENABLED),$(1)),'  $(call build-records-describe,$(n))');) \
 	true
 
+# $(1): package name. Remove it, and the packages built against it.
+remove-package-cmd = \
+	$(if $(call build-records-builds,$(1)),$\
+		$(call remove-packages-cmd,$(call build-records-closure,$(1))),$\
+		echo '$(1): no build to remove.')
+
 # Compare while parsing: in a recipe, the automatic variables would be
 # those of the recipe, not of the packages.
 ifneq ($(filter show-stale,$(MAKECMDGOALS))$(BUILD_RECORDS_SYSTEM),)
