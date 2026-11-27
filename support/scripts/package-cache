@@ -16,9 +16,16 @@
 # entries and the text files and symbolic links that contain the paths of
 # the output, Buildroot, download and br2-external directories of the
 # build (e.g. libtool or pkg-config files), to replace them when
-# restored. When a binary file contains such a path, the entry can only
-# be restored where these directories are the same: its key includes
-# them.
+# restored. In ELF files and ar archives, such a path is replaced in
+# place, by the new one padded with slashes to the same length (a///b is
+# a/b): the files keep their size and layout. This needs new paths that
+# are not longer than the old ones: else the package is built, and its
+# entry is bound to its paths. When another binary file contains such a
+# path (or a Go or Rust binary, or a path followed by something else than
+# a separator), the entry can only be restored where these directories
+# are the same: its key includes them. The bytecode caches of Python
+# (__pycache__/*.pyc next to their source) are left out: Python makes
+# them again.
 #
 # The tarballs are compressed with zstd, using one thread per CPU, with
 # Python 3.14 or later, else with gzip. An older Python does not restore
@@ -29,6 +36,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import sys
@@ -175,8 +183,75 @@ def relocate(data, old, new):
     return data
 
 
+# A path in a binary file is replaced only when one of these follows it:
+# else it may be the start of another name (e.g. <output>-cache), or be
+# compared as text (e.g. -ffile-prefix-map=<path>=...)
+PATH_END = rb'(?=[/\x00:;"\' \n]|$)'
+
+
+def path_pattern(paths):
+    """The paths, longest first, followed by a separator"""
+    alts = b"|".join(re.escape(p) for p, _ in path_bytes(paths))
+    return re.compile(b"(" + alts + b")" + PATH_END)
+
+
+def binary_kind(data):
+    """'elf' or 'ar' for the binary files whose paths are replaced in
+    place, else None: the other formats (e.g. compressed data), and as a
+    precaution, the Go and Rust binaries, that keep paths in their own
+    metadata"""
+    if data[:4] == b"\x7fELF":
+        kind = "elf"
+    elif data[:8] == b"!<arch>\n":
+        kind = "ar"
+    else:
+        return None
+    for mark in (b".go.buildinfo", b".note.go.buildid", b"/rustc/", b"lib.rmeta"):
+        if mark in data:
+            return None
+    return kind
+
+
+def binary_relocatable(data, paths):
+    """Whether all the paths in a binary file are followed by a
+    separator, so that they can be replaced in place"""
+    rest = path_pattern(paths).sub(lambda m: b"\0" * len(m.group(0)), data)
+    return not contains_paths(rest, paths)
+
+
+def relocate_binary(data, old, new):
+    """Replace the paths of the build that stored an entry by the local
+    ones in a binary file, in place: each new path is padded with slashes
+    to the length of the old one"""
+    names = dict(path_bytes(old))
+
+    def repl(m):
+        n = new[names[m.group(0)]].encode()
+        return n + b"/" * (len(m.group(0)) - len(n))
+    out = path_pattern(old).sub(repl, data)
+    assert len(out) == len(data)
+    return out
+
+
+def binary_fits(manifest, paths):
+    """Whether the paths of this build are not longer than those of the
+    build that stored an entry, for its binary files"""
+    old = manifest["paths"]
+    return all(n in paths and len(paths[n]) <= len(old[n]) for n in manifest.get("used_binary", []))
+
+
+def bytecode_cache(d, rel):
+    """Whether an entry is a bytecode cache of Python next to its source"""
+    parts = rel.split("/")
+    if len(parts) < 2 or parts[-2] != "__pycache__" or not rel.endswith(".pyc"):
+        return False
+    source = parts[:-2] + [parts[-1].split(".")[0] + ".py"]
+    return os.path.isfile(os.path.join(d, *source))
+
+
 def changes(args):
-    """The added or changed entries of each root, and the removed ones"""
+    """The added or changed entries of each root, but the bytecode caches
+    of Python, and the removed ones"""
     roots, exclude = roots_of(args)
     with open(args.snapshot) as f:
         before = json.load(f)
@@ -184,7 +259,8 @@ def changes(args):
     for name, d in roots.items():
         old = {} if name in (args.full or []) else before.get(name, {})
         new = walk(d, exclude.get(name))
-        changed = sorted(r for r, e in new.items() if old.get(r) != e)
+        changed = sorted(r for r, e in new.items()
+                         if old.get(r) != e and not bytecode_cache(d, r))
         removed = sorted(r for r in old if r not in new)
         result[name] = (d, changed, removed)
     return result
@@ -223,10 +299,13 @@ def cmd_store(args):
     paths = parse_pairs(args.path)
     result = changes(args)
     reloc = {}
+    reloc_bin = {}
     used = set()
+    used_bin = set()
     bound = False
     for name, (d, changed, removed) in result.items():
         reloc[name] = []
+        reloc_bin[name] = []
         for r in changed:
             p = os.path.join(d, r)
             if os.path.islink(p):
@@ -240,18 +319,29 @@ def cmd_store(args):
             with open(p, "rb") as f:
                 data = f.read()
             if contains_paths(data, paths):
-                if b"\0" in data:
-                    bound = True
-                else:
+                if b"\0" not in data:
                     reloc[name].append(r)
                     used |= names_in(data, paths)
+                elif binary_kind(data) and binary_relocatable(data, paths):
+                    reloc_bin[name].append(r)
+                    used_bin |= names_in(data, paths)
+                else:
+                    bound = True
 
     key = bound_key(args.key, paths) if bound else args.key
     pkgdir = os.path.join(args.cache_dir, args.name)
     entry = os.path.join(pkgdir, key)
 
     if args.verify and os.path.isdir(entry):
-        return verify(args, entry, result, reloc, paths)
+        return verify(args, entry, result, reloc, reloc_bin, paths)
+    if os.path.isdir(entry) and not bound:
+        # Stored by a build with shorter paths: these ones don't fit in
+        # its binary files, store an entry bound to them
+        with open(os.path.join(entry, "manifest.json")) as f:
+            if not binary_fits(json.load(f), paths):
+                bound = True
+                key = bound_key(args.key, paths)
+                entry = os.path.join(pkgdir, key)
     if os.path.isdir(entry):
         return 0
 
@@ -259,13 +349,14 @@ def cmd_store(args):
     tmp = tempfile.mkdtemp(prefix=".tmp-", dir=pkgdir)
     try:
         manifest = {"format": FORMAT, "name": args.name, "key": args.key,
-                    "bound": bound, "paths": paths, "used": sorted(used),
-                    "roots": {}}
+                    "bound": bound, "paths": paths, "used": sorted(used | used_bin),
+                    "used_binary": sorted(used_bin), "roots": {}}
         for name, (d, changed, removed) in result.items():
             with archive_open_write(os.path.join(tmp, name + archive_ext())) as tar:
                 for r in changed:
                     tar.add(os.path.join(d, r), arcname=r, recursive=False)
             manifest["roots"][name] = {"removed": removed, "relocate": reloc[name],
+                                       "relocate_binary": reloc_bin[name],
                                        "full": name in (args.full or [])}
         with open(os.path.join(tmp, "manifest.json"), "w") as f:
             json.dump(manifest, f, indent=1, sort_keys=True)
@@ -280,11 +371,16 @@ def cmd_store(args):
     return 0
 
 
-def verify(args, entry, result, reloc, paths):
+def verify(args, entry, result, reloc, reloc_bin, paths):
     """Compare the result of this build with the cached entry, extracted
-    in a temporary directory, and report the differences."""
+    in a temporary directory, and report the differences. The binary
+    files with paths are only compared when these paths have the same
+    lengths in both builds: else their layout differs (e.g. the size of
+    the RPATH string)."""
     with open(os.path.join(entry, "manifest.json")) as f:
         manifest = json.load(f)
+    old = manifest["paths"]
+    same_lengths = all(len(paths.get(n, "")) == len(old.get(n, "")) for n in old)
     diffs = []
     with tempfile.TemporaryDirectory() as tmp:
         for name, (d, changed, removed) in result.items():
@@ -300,9 +396,13 @@ def verify(args, entry, result, reloc, paths):
             for r in sorted(set(changed) ^ set(cached_changed)):
                 diffs.append("%s/%s: %s" % (name, r, "only in this build" if r in changed
                                             else "only in the cache"))
+            mine = set(reloc[name]) | set(reloc_bin[name])
+            theirs = set(cached["relocate"]) | set(cached.get("relocate_binary", []))
+            binaries = set(reloc_bin[name]) | set(cached.get("relocate_binary", []))
             for r in sorted(set(changed) & set(cached_changed)):
-                if describe(d, r, paths, set(reloc[name])) != \
-                   describe(root, r, manifest["paths"], set(cached["relocate"])):
+                if r in binaries and not same_lengths:
+                    continue
+                if describe(d, r, paths, mine) != describe(root, r, manifest["paths"], theirs):
                     diffs.append("%s/%s: differs" % (name, r))
             if removed != cached["removed"]:
                 diffs.append("%s: removed entries differ" % name)
@@ -324,7 +424,8 @@ def find_entry(args):
     """The entry of the package, if there is one that can be restored
     here: one whose relocated files only contain paths that this build
     has too (e.g. not the path of a br2-external tree it does not use),
-    and whose archives this Python can read (zstd needs Python 3.14)."""
+    not longer than the old ones in its binary files, and whose archives
+    this Python can read (zstd needs Python 3.14)."""
     paths = parse_pairs(args.path)
     for key in (args.key, bound_key(args.key, paths)):
         entry = os.path.join(args.cache_dir, args.name, key)
@@ -332,8 +433,8 @@ def find_entry(args):
         if not os.path.isfile(manifest):
             continue
         with open(manifest) as f:
-            used = json.load(f).get("used", [])
-        if set(used) <= set(paths) and readable(entry):
+            m = json.load(f)
+        if set(m.get("used", [])) <= set(paths) and binary_fits(m, paths) and readable(entry):
             return entry
     return None
 
@@ -397,7 +498,8 @@ def cmd_restore(args):
                 os.makedirs(p, exist_ok=True)
                 os.chmod(p, m.mode)
                 os.utime(p, (m.mtime, m.mtime))
-        for r in info["relocate"]:
+        binary = set(info.get("relocate_binary", []))
+        for r in info["relocate"] + sorted(binary):
             p = os.path.join(d, r)
             st = os.lstat(p)
             if stat.S_ISLNK(st.st_mode):
@@ -406,7 +508,11 @@ def cmd_restore(args):
                 os.symlink(target.decode(), p)
                 continue
             with open(p, "rb") as f:
-                data = relocate(f.read(), manifest["paths"], paths)
+                data = f.read()
+            if r in binary:
+                data = relocate_binary(data, manifest["paths"], paths)
+            else:
+                data = relocate(data, manifest["paths"], paths)
             os.unlink(p)
             with open(p, "wb") as f:
                 f.write(data)

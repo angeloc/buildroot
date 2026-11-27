@@ -277,11 +277,18 @@ configured to when it is installed. Its key is the SHA256 hash of:
 When a package is restored in another output, the paths of the output,
 host, download, Buildroot, br2-external and ccache directories are
 replaced in its text files (e.g. libtool +.la+ or pkg-config files) and symbolic links.
-When the result of a package contains them in a binary file (e.g. the
-RPATH of a host tool, or the toolchain wrapper with
-+BR2_REPRODUCIBLE+), it is only restored where these directories are
-the same. It is not restored where one of the directories its text files
-contain does not exist (e.g. a br2-external tree that is not used).
+In ELF files and +ar+ archives (e.g. the RPATH of a host tool, or a path
+compiled in), they are replaced in place, padded with slashes to keep
+the same length (+/new/out////lib+ is +/new/out/lib+): this needs
+directories whose paths are not longer than the old ones, else the
+package is built. When another binary file contains them, or a Go or Rust
+binary, or a path followed by something else than a separator (e.g. the
+toolchain wrapper with +BR2_REPRODUCIBLE+, in +-ffile-prefix-map=<path>=+,
+compared as text), the package is only restored where these directories
+are the same. The bytecode caches of Python (+__pycache__/*.pyc+) are
+not stored: Python makes them again. A package is not restored where one
+of the directories its text files contain does not exist (e.g. a
+br2-external tree that is not used).
 
 Some packages are not cached, nor the packages built against them, as
 the result of their build may not be known: the packages whose sources
@@ -332,7 +339,9 @@ built instead of restored, and the result of their build is compared
 with the cache: the differences are appended to
 +package-cache-verify.txt+, in the output directory (remove it to start
 over). As most packages record the time they are built, use it with
-+BR2_REPRODUCIBLE+.
++BR2_REPRODUCIBLE+. The binary files whose paths are replaced in place
+are only compared when the paths of the output have the same lengths:
+else their layout differs (e.g. the size of their RPATH).
 
 [[rebuild-pkg]]
 === Understanding how to rebuild packages

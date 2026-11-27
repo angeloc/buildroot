@@ -19,17 +19,22 @@ class TestPackageCache(infra.basetest.BRConfigTest):
     them, without their sources, and gets the same target directory, but
     the path of the output in the text files. legal-info gets the sources
     of the restored packages. A package whose result has the path of the
-    output in a binary file is built: host-patchelf, in its RPATH,
-    toolchain-external-bootlin, in its wrapper (-ffile-prefix-map, with
-    BR2_REPRODUCIBLE), and libconfig, in the RPATH libtool gives its C++
-    library in the staging directory. Some packages built by swupdate
+    output in a binary file is built in the second output, whose path is
+    longer: host-patchelf, in its RPATH, toolchain-external-bootlin, in
+    its wrapper (-ffile-prefix-map, with BR2_REPRODUCIBLE), and
+    libconfig, in the RPATH libtool gives its C++ library in the staging
+    directory. Some packages built by swupdate
     do not give the same result in two outputs (see not_reproducible):
     their files are not compared.
     Changing an option rebuilds the package, reverting it restores the
     package again. The verify mode finds no difference, as the builds
     are reproducible. swupdate, a kconfig package, is restored with its
     sources and its .config. A package built against a package rebuilt
-    by hand after its key was computed is not stored."""
+    by hand after its key was computed is not stored. In an output with a
+    shorter path, host-patchelf and libconfig are restored, the path in
+    their RPATH replaced in place, while the toolchain wrapper, whose path
+    is compared as text (-ffile-prefix-map), is built; cJSON, not in the
+    cache, is built with it, and the relocated patchelf runs."""
     config = infra.basetest.BASIC_TOOLCHAIN_CONFIG + \
         """
         BR2_REPRODUCIBLE=y
@@ -66,14 +71,14 @@ class TestPackageCache(infra.basetest.BRConfigTest):
             shutil.rmtree(self.cachedir, ignore_errors=True)
         super(TestPackageCache, self).tearDown()
 
-    def builder(self, suffix, config="", cachedir=None):
-        """Another output, configured, with another cache directory if
-        given"""
+    def builder(self, suffix, config="", cachedir=None, path=None):
+        """Another output (path, else the first one with a suffix),
+        configured, with another cache directory if given"""
         base = self.config
         if cachedir:
             base = base.replace('BR2_PACKAGE_CACHE_DIR="{}"'.format(self.cachedir),
                                 'BR2_PACKAGE_CACHE_DIR="{}"'.format(cachedir))
-        b = Builder(base + "\n" + config, self.builddir + suffix, self.logtofile, self.jlevel)
+        b = Builder(base + "\n" + config, path or self.builddir + suffix, self.logtofile, self.jlevel)
         b.delete()
         b.configure()
         self.builders.append(b)
@@ -196,6 +201,20 @@ class TestPackageCache(infra.basetest.BRConfigTest):
                                   if line.partition(":")[0] not in self.not_reproducible], [])
         self.assertEqual(self.tree(self.b), self.tree(b3))
 
+        # In an output with a shorter path, the RPATHs are relocated in
+        # place; the toolchain wrapper has its path in -ffile-prefix-map
+        b5 = self.builder(None, "BR2_PACKAGE_CJSON=y",
+                          path=os.path.join(os.path.dirname(self.builddir), "pc-s"))
+        b5.build()
+        for name in ("host-patchelf", "libconfig"):
+            self.assertTrue(self.restored(b5, name), name)
+        self.assertFalse(self.restored(b5, "toolchain-external-bootlin"))
+        self.assertFalse(self.restored(b5, "cjson"))
+        self.assertTrue(glob.glob(os.path.join(b5.builddir, "target/usr/lib/libcjson.so*")))
+        patchelf = os.path.join(b5.builddir, "host", "bin", "patchelf")
+        self.assertIn("patchelf", subprocess.run([patchelf, "--version"], check=True,
+                                                 capture_output=True, text=True).stdout)
+
         # With its own cache: dropbear gets its key, then libxcrypt, which
         # it is built against, is rebuilt by hand, so dropbear is not
         # stored, and loses its key. Nor is busybox, also built against
@@ -283,7 +302,10 @@ class TestPackageCacheScript(unittest.TestCase):
     only found where that path exists; it is compressed with zstd with
     Python 3.14 or later, else with gzip; it is restored with the paths
     of the new build. A root stored whole is emptied when restored, but
-    for its excluded entries."""
+    for its excluded entries. In an ELF file, a path is replaced in place,
+    padded with slashes, where the new path is not longer: else the
+    package is built, and stored bound to its paths. The bytecode caches
+    of Python next to their source are left out."""
 
     def run_script(self, *args):
         return subprocess.run([PACKAGE_CACHE] + list(args), check=True,
@@ -349,3 +371,51 @@ class TestPackageCacheScript(unittest.TestCase):
             found = sorted(os.path.relpath(os.path.join(d, n), build2)
                            for d, dirs, files in os.walk(build2) for n in dirs + files)
             self.assertEqual(found, [".stamp_extracted", "Makefile", "sub", "sub/obj.o"])
+
+            # A binary file: an ELF file with a path in its RPATH-like
+            # string, and the bytecode caches of Python
+            long = os.path.join(tmp, "output-long")
+            short = os.path.join(tmp, "out-s")
+            longer = os.path.join(tmp, "output-longer")
+            root = os.path.join(long, "target")
+            os.makedirs(os.path.join(root, "lib", "__pycache__"))
+            self.run_script("snapshot", "--root", "target=" + root, "--output", snapshot)
+            elf = b"\x7fELF\x01\x01\x01\0" + ("%s/host/lib:%s/x" % (long, long)).encode() + b"\0"
+            with open(os.path.join(root, "lib", "libfoo.so"), "wb") as f:
+                f.write(elf)
+            for name in ("mod.py", "__pycache__/mod.cpython-314.pyc", "__pycache__/orphan.cpython-314.pyc"):
+                with open(os.path.join(root, "lib", name), "wb") as f:
+                    f.write(b"\0bytecode\0")
+            common = ["--cache-dir", cache, "--name", "baz", "--key", "k"]
+            self.run_script("store", *common, "--root", "target=" + root, "--snapshot", snapshot,
+                            "--path", "BASE_DIR=" + long)
+            with open(os.path.join(cache, "baz", "k", "manifest.json")) as f:
+                manifest = json.load(f)
+            self.assertFalse(manifest["bound"])
+            self.assertEqual(manifest["roots"]["target"]["relocate_binary"], ["lib/libfoo.so"])
+
+            # Restored where the output path is shorter: same size,
+            # padded with slashes; the cache next to its source is not
+            # there, the one without a source is
+            root2 = os.path.join(short, "target")
+            self.run_script("restore", *common, "--root", "target=" + root2, "--path", "BASE_DIR=" + short)
+            with open(os.path.join(root2, "lib", "libfoo.so"), "rb") as f:
+                data = f.read()
+            pad = "/" * (len(long) - len(short))
+            self.assertEqual(data, b"\x7fELF\x01\x01\x01\0" +
+                             ("%s%s/host/lib:%s%s/x" % (short, pad, short, pad)).encode() + b"\0")
+            self.assertFalse(os.path.exists(os.path.join(root2, "lib", "__pycache__", "mod.cpython-314.pyc")))
+            self.assertTrue(os.path.exists(os.path.join(root2, "lib", "__pycache__", "orphan.cpython-314.pyc")))
+
+            # Not found where the output path is longer; stored there, the
+            # entry is bound to it
+            self.assertFalse(self.run_script("lookup", *common, "--path", "BASE_DIR=" + longer))
+            root3 = os.path.join(longer, "target")
+            shutil.copytree(root, root3, symlinks=True)
+            with open(os.path.join(root3, "lib", "libfoo.so"), "wb") as f:
+                f.write(elf.replace(long.encode(), longer.encode()))
+            self.run_script("snapshot", "--root", "target=" + os.path.join(tmp, "empty"), "--output", snapshot)
+            self.run_script("store", *common, "--root", "target=" + root3, "--snapshot", snapshot,
+                            "--path", "BASE_DIR=" + longer)
+            self.assertEqual(len(os.listdir(os.path.join(cache, "baz"))), 2)
+            self.assertTrue(self.run_script("lookup", *common, "--path", "BASE_DIR=" + longer))
