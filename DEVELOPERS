@@ -263,6 +263,7 @@ F:	package/rtl8723ds/
 F:	package/rtl8723ds-bt/
 F:	package/sam-ba/
 F:	package/sshguard/
+F:	package/ssw101b/
 F:	package/sunwait/
 F:	package/sysdig/
 F:	package/uthash/

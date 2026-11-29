@@ -1,0 +1,16 @@
+config BR2_PACKAGE_SSW101B
+	bool "ssw101b"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Linux driver for the SigmaStar SSW101B USB Wi-Fi chip (USB ID
+	  1b20:8888), the 2.4 GHz 802.11b/g/n chip found on SigmaStar
+	  SSD20x boards. It is a derivative of the mainline cw1200
+	  driver and uses the mac80211 of the kernel.
+
+	  The driver targets Linux 7.3. The package also installs the
+	  firmware of the chip.
+
+	  https://github.com/angeloc/ssw101b
+
+comment "ssw101b needs a Linux kernel to be built"
+	depends on !BR2_LINUX_KERNEL
