@@ -1,0 +1,118 @@
+From 370416c3a4cb2a6f140266fc5d998323abeb9c47 Mon Sep 17 00:00:00 2001
+From: Angelo Compagnucci <angelo.compagnucci@gmail.com>
+Date: Tue, 1 Dec 2026 12:24:37 +0100
+Subject: [PATCH] SigmaStar ISP: a SPI NAND is found (1.55.2)
+
+The ISP bridge wants 0x11 once per SPI command: a second one under the
+same chip select drops a byte. isp_send() sent it at every call with
+bytes to read, and the SPI NAND driver reads the id, the features and
+the status one byte per call. The id of a FORESEE FS35ND02G came back
+as eb cd 11 instead of cd eb 11 and the chip was not found.
+
+Remember that the bridge is reading until the next write or the end
+of the command. ispsim reads the id byte by byte too.
+
+Tested on a SigmaStar SSD202D with a CH341A: probe, bad block list and
+compare of the boot loaders with their files.
+
+Upstream: https://github.com/OpenIPC/microsnander/pull/117
+Signed-off-by: Angelo Compagnucci <angelo.compagnucci@gmail.com>
+---
+ CHANGELOG.md    | 7 +++++++
+ src/main.c      | 2 +-
+ src/sigmastar.c | 9 ++++++++-
+ tests/ispsim.c  | 7 +++++++
+ 4 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 1aba12e..c9f47f1 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -4,6 +4,13 @@ The version lives in `_VER` in `src/main.c`. Binaries are published only as the
+ [`latest`](https://github.com/OpenIPC/microsnander/releases/latest) release, rebuilt
+ from every push to `main`; this file is the change history.
+ 
++## 1.55.2 — 2026-12-01
++
++- SigmaStar ISP: a SPI NAND is found. The bridge wants its read command once per SPI command, and
++  it was sent again at every read of the flash driver, which reads the id, the features and the
++  status of a SPI NAND one byte at a time: every second byte was lost, and a FORESEE FS35ND02G
++  (`cd eb 11`) was seen as `eb cd 11`. Tested on a SigmaStar SSD202D with a CH341A.
++
+ ## 1.55.1 — 2026-11-24
+ 
+ - Android app: no system face left on its screens: the check boxes and radio buttons, the labels
+diff --git a/src/main.c b/src/main.c
+index afd4a98..8dcdd15 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -42,7 +42,7 @@
+ struct flash_cmd prog;
+ extern unsigned int bsize;
+ 
+-#define _VER	"1.55.1"
++#define _VER	"1.55.2"
+ 
+ const char *ms_version = _VER;
+ 
+diff --git a/src/sigmastar.c b/src/sigmastar.c
+index 509aa8c..fc62cd4 100644
+--- a/src/sigmastar.c
++++ b/src/sigmastar.c
+@@ -33,6 +33,7 @@ static int speed = 1;			/* 100 kHz */
+ static const struct programmer *bus;	/* the programmer whose I2C it is */
+ static struct programmer isp;		/* bus with send and cs of the bridge */
+ static bool stuck;			/* an end of a command failed: CS may still be low */
++static bool read_sent;			/* 0x11 was sent in this SPI command */
+ 
+ static const struct { const char *name; int code; } speeds[] = {
+ 	{ "20K", 0 }, { "100K", 1 }, { "400K", 2 }, { "750K", 3 },
+@@ -76,13 +77,18 @@ static int isp_send(unsigned int writecnt, unsigned int readcnt, const unsigned
+ 		memcpy(buf + 1, writearr + done, n);
+ 		if (bus->i2c_write(ISP_ADDR, buf, n + 1))
+ 			return -1;
++		read_sent = false;
+ 		done += n;
+ 	}
+ 	for (unsigned int done = 0; done < readcnt; ) {
+ 		unsigned int n = readcnt - done < bus->i2c_max ? readcnt - done : bus->i2c_max;
+ 
++		/* once per command, also when the flash driver reads in pieces */
+ 		buf[0] = ISP_READ;
+-		if ((done == 0 && bus->i2c_write(ISP_ADDR, buf, 1)) || bus->i2c_read(ISP_ADDR, readarr + done, n))
++		if (!read_sent && bus->i2c_write(ISP_ADDR, buf, 1))
++			return -1;
++		read_sent = true;
++		if (bus->i2c_read(ISP_ADDR, readarr + done, n))
+ 			return -1;
+ 		done += n;
+ 	}
+@@ -93,6 +99,7 @@ static int isp_cs(bool low)
+ {
+ 	unsigned char end = ISP_END;
+ 
++	read_sent = false;
+ 	if (low)
+ 		return 0;
+ 	if (bus->i2c_write(ISP_ADDR, &end, 1)) {
+diff --git a/tests/ispsim.c b/tests/ispsim.c
+index 1f73a03..1fe7a94 100644
+--- a/tests/ispsim.c
++++ b/tests/ispsim.c
+@@ -89,6 +89,13 @@ int main(void)
+ 	check(!p->cs(true) && !p->send(1, 3, (const unsigned char[]){ 0x9f }, id) && !p->cs(false) &&
+ 	      id[0] == 0xef && id[1] == 0x40 && id[2] == 0x18 && ends == 1, "READ ID through the bridge: ef 40 18, then 0x12");
+ 
++	/* the same in three calls of one byte, as the SPI NAND driver reads its id: still one 0x11 */
++	memset(id, 0, sizeof(id));
++	p->cs(true);
++	check(!p->send(1, 0, (const unsigned char[]){ 0x9f }, NULL) && !p->send(0, 1, NULL, id) &&
++	      !p->send(0, 1, NULL, id + 1) && !p->send(0, 1, NULL, id + 2) && !p->cs(false) &&
++	      id[0] == 0xef && id[1] == 0x40 && id[2] == 0x18, "READ ID byte by byte: no byte dropped between the calls");
++
+ 	/* READ of 200 bytes at 0x1234: one 0x11, then reads in parts of the I2C limit */
+ 	int same = 1;
+ 	p->cs(true);
+-- 
+2.53.0
+

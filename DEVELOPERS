@@ -244,6 +244,7 @@ F:	package/libdill/
 F:	package/libkcapi/
 F:	package/mender/
 F:	package/mender-artifact/
+F:	package/microsnander/
 F:	package/mono/
 F:	package/mono-gtksharp3/
 F:	package/monolite/

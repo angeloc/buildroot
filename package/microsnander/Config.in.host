@@ -1,0 +1,9 @@
+config BR2_PACKAGE_HOST_MICROSNANDER
+	bool "host microsnander"
+	help
+	  MicroSNANDer programs SPI NOR and SPI NAND flash chips with
+	  the CH341A, CH347 and EZP USB programmers. It also reaches
+	  the boot flash of a SigmaStar board without desoldering it,
+	  through the ISP bridge of the SoC, over I2C.
+
+	  https://github.com/OpenIPC/microsnander
