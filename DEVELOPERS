@@ -222,8 +222,10 @@ N:	Andrey Yurovsky <yurovsky@gmail.com>
 F:	package/rauc/
 
 N:	Angelo Compagnucci <angelo.compagnucci@gmail.com>
+F:	board/industio/purple-pi-r1/
 F:	board/sipeed/lichee_rv/
 F:	board/sipeed/lichee_rv_dock/
+F:	configs/industio_purple_pi_r1_defconfig
 F:	configs/sipeed_lichee_rv*
 F:	docs/website/
 F:	package/apparmor/

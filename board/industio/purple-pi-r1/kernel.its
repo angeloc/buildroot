@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+/*
+ * The content of the "boot" partition: the kernel and its device tree.
+ */
+
+/dts-v1/;
+
+/ {
+	description = "Linux for the Industio Purple Pi R1";
+	#address-cells = <1>;
+
+	images {
+		kernel {
+			description = "Linux kernel";
+			data = /incbin/("zImage");
+			type = "kernel";
+			arch = "arm";
+			os = "linux";
+			compression = "none";
+			load = <0x20008000>;
+			entry = <0x20008000>;
+
+			hash-1 {
+				algo = "crc32";
+			};
+		};
+
+		fdt {
+			description = "Device tree";
+			data = /incbin/("mstar-infinity2m-ssd202d-industio-purple-pi-r1.dtb");
+			type = "flat_dt";
+			arch = "arm";
+			compression = "none";
+
+			hash-1 {
+				algo = "crc32";
+			};
+		};
+	};
+
+	configurations {
+		default = "conf";
+
+		conf {
+			kernel = "kernel";
+			fdt = "fdt";
+		};
+	};
+};
