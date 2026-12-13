@@ -1,7 +1,4 @@
-// -*- mode:doc; -*-
-// vim: set syntax=asciidoc:
-
-== Contributing to Buildroot
+# Contributing to Buildroot
 
 There are many ways in which you can contribute to Buildroot: analyzing
 and fixing bugs, analyzing and fixing package build failures detected by
@@ -14,24 +11,24 @@ If you are interested in contributing to Buildroot, the first thing you
 should do is to subscribe to the Buildroot mailing list. This list is
 the main way of interacting with other Buildroot developers and to send
 contributions to. If you aren't subscribed yet, then refer to
-xref:community-resources[] for the subscription link.
+[](#community-resources) for the subscription link.
 
 If you are going to touch the code, it is highly recommended to use a
 git repository of Buildroot, rather than starting from an extracted
 source code tarball. Git is the easiest way to develop from and directly
-send your patches to the mailing list. Refer to xref:getting-buildroot[]
+send your patches to the mailing list. Refer to [](#getting-buildroot)
 for more information on obtaining a Buildroot git tree.
 
-=== Reproducing, analyzing and fixing bugs
+## Reproducing, analyzing and fixing bugs
 
 A first way of contributing is to have a look at the open bug reports in
-the https://gitlab.com/buildroot.org/buildroot/-/issues[Buildroot bug
-tracker]. As we strive to keep the bug count as small as possible, all
+the [Buildroot bug
+tracker](https://gitlab.com/buildroot.org/buildroot/-/issues). As we strive to keep the bug count as small as possible, all
 help in reproducing, analyzing and fixing reported bugs is more than
 welcome. Don't hesitate to add a comment to bug reports reporting your
 findings, even if you don't yet see the full picture.
 
-=== Analyzing and fixing autobuild failures
+## Analyzing and fixing autobuild failures
 
 The Buildroot autobuilders are a set of build machines that continuously
 run Buildroot builds based on random configurations. This is done for
@@ -40,8 +37,8 @@ with a random selection of packages. With the large commit activity on
 Buildroot, these autobuilders are a great help in detecting problems
 very early after commit.
 
-All build results are available at https://autobuild.buildroot.org[],
-statistics are at https://autobuild.buildroot.org/stats.php[]. Every day,
+All build results are available at <https://autobuild.buildroot.org>,
+statistics are at <https://autobuild.buildroot.org/stats.php>. Every day,
 an overview of all failed packages is sent to the mailing list.
 
 Detecting problems is great, but obviously these problems have to be
@@ -56,27 +53,32 @@ basically two things that can be done:
 
 - Fixing a problem. When fixing autobuild failures, you should follow
   these steps:
-  . Check if you can reproduce the problem by building with the same
-    configuration. You can do this manually, or use the
-    https://gitlab.com/buildroot.org/buildroot-test/-/blob/master/utils/br-reproduce-build[br-reproduce-build]
-    script that will automatically clone a Buildroot git repository,
-    checkout the correct revision, download and set the right
-    configuration, and start the build.
-  . Analyze the problem and create a fix.
-  . Verify that the problem is really fixed by starting from a clean
-    Buildroot tree and only applying your fix.
-  . Send the fix to the Buildroot mailing list (see
-    xref:submitting-patches[]). In case you created a patch against the
-    package sources, you should also send the patch upstream so that the
-    problem will be fixed in a later release, and the patch in Buildroot
-    can be removed.
-    In the commit message of a patch fixing an autobuild failure, add a
-    reference to the build result directory, as follows:
-----
-Fixes: https://autobuild.buildroot.org/results/51000a9d4656afe9e0ea6f07b9f8ed374c2e4069
-----
 
-=== Reviewing and testing patches
+  1.  Check if you can reproduce the problem by building with the same
+      configuration. You can do this manually, or use the
+      [br-reproduce-build](https://gitlab.com/buildroot.org/buildroot-test/-/blob/master/utils/br-reproduce-build)
+      script that will automatically clone a Buildroot git repository,
+      checkout the correct revision, download and set the right
+      configuration, and start the build.
+
+  2.  Analyze the problem and create a fix.
+
+  3.  Verify that the problem is really fixed by starting from a clean
+      Buildroot tree and only applying your fix.
+
+  4.  Send the fix to the Buildroot mailing list (see
+      [Submitting patches](#submitting-patches)). In case you created a patch against the
+      package sources, you should also send the patch upstream so that the
+      problem will be fixed in a later release, and the patch in Buildroot
+      can be removed.
+      In the commit message of a patch fixing an autobuild failure, add a
+      reference to the build result directory, as follows:
+
+```
+Fixes: https://autobuild.buildroot.org/results/51000a9d4656afe9e0ea6f07b9f8ed374c2e4069
+```
+
+## Reviewing and testing patches
 
 With the amount of patches sent to the mailing list each day, the
 maintainer has a very hard job to judge which patches are ready to apply
@@ -93,30 +95,36 @@ To indicate approval of a patch, there are three formal tags that keep
 track of this approval. To add your tag to a patch, reply to it with the
 approval tag below the original author's Signed-off-by line. These tags
 will be picked up automatically by patchwork (see
-xref:apply-patches-patchwork[]) and will be part of the commit log when
+[Applying Patches from Patchwork](#apply-patches-patchwork)) and will be part of the commit log when
 the patch is accepted.
 
-Tested-by:: Indicates that the patch has been tested successfully.
-  You are encouraged to specify what kind of testing you performed
-  (compile-test on architecture X and Y, runtime test on target A,
-  ...). This additional information helps other testers and the
-  maintainer.
+Tested-by
 
-Reviewed-by:: Indicates that you code-reviewed the patch and did your
-  best in spotting problems, but you are not sufficiently familiar with
-  the area touched to provide an Acked-by tag. This means that there
-  may be remaining problems in the patch that would be spotted by
-  someone with more experience in that area. Should such problems be
-  detected, your Reviewed-by tag remains appropriate and you cannot
-  be blamed.
+:   Indicates that the patch has been tested successfully.
+    You are encouraged to specify what kind of testing you performed
+    (compile-test on architecture X and Y, runtime test on target A,
+    ...). This additional information helps other testers and the
+    maintainer.
 
-Acked-by:: Indicates that you code-reviewed the patch and you are
-  familiar enough with the area touched to feel that the patch can be
-  committed as-is (no additional changes required). In case it later
-  turns out that something is wrong with the patch, your Acked-by could
-  be considered inappropriate. The difference between Acked-by and
-  Reviewed-by is thus mainly that you are prepared to take the blame on
-  Acked patches, but not on Reviewed ones.
+Reviewed-by
+
+:   Indicates that you code-reviewed the patch and did your
+    best in spotting problems, but you are not sufficiently familiar with
+    the area touched to provide an Acked-by tag. This means that there
+    may be remaining problems in the patch that would be spotted by
+    someone with more experience in that area. Should such problems be
+    detected, your Reviewed-by tag remains appropriate and you cannot
+    be blamed.
+
+Acked-by
+
+:   Indicates that you code-reviewed the patch and you are
+    familiar enough with the area touched to feel that the patch can be
+    committed as-is (no additional changes required). In case it later
+    turns out that something is wrong with the patch, your Acked-by could
+    be considered inappropriate. The difference between Acked-by and
+    Reviewed-by is thus mainly that you are prepared to take the blame on
+    Acked patches, but not on Reviewed ones.
 
 If you reviewed a patch and have comments on it, you should simply reply
 to the patch stating these comments, without providing a Reviewed-by or
@@ -128,90 +136,91 @@ that testing has been performed. To indicate that you both reviewed and
 tested the patch, provide two separate tags (Reviewed/Acked-by and
 Tested-by).
 
-Note also that _any developer_ can provide Tested/Reviewed/Acked-by
+Note also that *any developer* can provide Tested/Reviewed/Acked-by
 tags, without exception, and we encourage everyone to do this. Buildroot
-does not have a defined group of _core_ developers, it just so happens
+does not have a defined group of *core* developers, it just so happens
 that some developers are more active than others. The maintainer will
 value tags according to the track record of their submitter. Tags
 provided by a regular contributor will naturally be trusted more than
 tags provided by a newcomer. As you provide tags more regularly, your
-'trustworthiness' (in the eyes of the maintainer) will go up, but _any_
+*trustworthiness* (in the eyes of the maintainer) will go up, but *any*
 tag provided is valuable.
 
 Buildroot's Patchwork website can be used to pull in patches for testing
-purposes. Please see xref:apply-patches-patchwork[] for more
+purposes. Please see [Applying Patches from Patchwork](#apply-patches-patchwork) for more
 information on using Buildroot's Patchwork website to apply patches.
 
-[[apply-patches-patchwork]]
-==== Applying Patches from Patchwork
+(apply-patches-patchwork)=
+
+### Applying Patches from Patchwork
 
 The main use of Buildroot's Patchwork website for a developer is for
 pulling in patches into their local git repository for testing
 purposes.
 
-When browsing patches in the patchwork management interface, an +mbox+
+When browsing patches in the patchwork management interface, an `mbox`
 link is provided at the top of the page. Copy this link address and
 run the following commands:
 
-----
+```
 $ git checkout -b <test-branch-name>
 $ wget -O - <mbox-url> | git am
-----
+```
 
 Another option for applying patches is to create a bundle. A bundle is
 a set of patches that you can group together using the patchwork
 interface. Once the bundle is created and the bundle is made public,
-you can copy the +mbox+ link for the bundle and apply the bundle
+you can copy the `mbox` link for the bundle and apply the bundle
 using the above commands.
 
-
-=== Work on items from the TODO list
+## Work on items from the TODO list
 
 If you want to contribute to Buildroot but don't know where to start,
 and you don't like any of the above topics, you can always work on items
-from the http://elinux.org/Buildroot#Todo_list[Buildroot TODO list].
+from the [Buildroot TODO list](http://elinux.org/Buildroot#Todo_list).
 Don't hesitate to discuss an item first on the mailing list or on IRC.
 Do edit the wiki to indicate when you start working on an item, so we
 avoid duplicate efforts.
 
-[[submitting-patches]]
-=== Submitting patches
+(submitting-patches)=
 
-[NOTE]
-_Please, do not attach patches to bugs, send them to the mailing list
-instead_.
+## Submitting patches
+
+:::{note}
+*Please, do not attach patches to bugs, send them to the mailing list
+instead*.
+:::
 
 If you made some changes to Buildroot and you would like to contribute
 them to the Buildroot project, proceed as follows.
 
-==== The formatting of a patch
+### The formatting of a patch
 
 We expect patches to be formatted in a specific way. This is necessary
 to make it easy to review patches, to be able to apply them easily to
 the git repository, to make it easy to find back in the history how
-and why things have changed, and to make it possible to use +git
-bisect+ to locate the origin of a problem.
+and why things have changed, and to make it possible to use `git bisect` to locate the origin of a problem.
 
 First of all, it is essential that the patch has a good commit
 message. The commit message should start with a separate line with a
 brief summary of the change, prefixed by the area touched by the
 patch. A few examples of good commit titles:
 
-* +package/linuxptp: bump version to 2.0+
+- `package/linuxptp: bump version to 2.0`
 
-* +configs/imx23evk: bump Linux version to 4.19+
+- `configs/imx23evk: bump Linux version to 4.19`
 
-* +package/pkg-generic: postpone evaluation of dependency conditions+
+- `package/pkg-generic: postpone evaluation of dependency conditions`
 
-* +boot/uboot: needs host-{flex,bison}+
+- `boot/uboot: needs host-{flex,bison}`
 
-* +support/testing: add python-ubjson tests+
+- `support/testing: add python-ubjson tests`
 
 The description that follows the prefix should start with a lower case
 letter (i.e "bump", "needs", "postpone", "add" in the above examples).
 
-Second, the body of the commit message should describe _why_ this
-change is needed, and if necessary also give details about _how_ it
+Second, the body of the commit message should describe *why* this
+change is needed, and if necessary also give details about *how* it
 was done. When writing the commit message, think of how the reviewers
 will read it, but also think about how you will read it when you look
 at this change again a few years down the line.
@@ -225,44 +234,44 @@ specific order. Small patches make it easier to review, and often
 make it easier to understand afterwards why a change was done.
 However, each patch must be complete. It is not allowed that the
 build is broken when only the first but not the second patch is
-applied. This is necessary to be able to use +git bisect+ afterwards.
+applied. This is necessary to be able to use `git bisect` afterwards.
 
 Of course, while you're doing your development, you're probably going
 back and forth between packages, and certainly not committing things
 immediately in a way that is clean enough for submission. So most
 developers rewrite the history of commits to produce a clean set of
 commits that is appropriate for submission. To do this, you need to
-use _interactive rebasing_. You can learn about it
-https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History[in the Pro
-Git book]. Sometimes, it is even easier to discard you history with
-+git reset --soft origin/master+ and select individual changes with
-+git add -i+ or +git add -p+.
+use *interactive rebasing*. You can learn about it
+[in the Pro
+Git book](https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History). Sometimes, it is even easier to discard you history with
+`git reset --soft origin/master` and select individual changes with
+`git add -i` or `git add -p`.
 
 Finally, the patch should be signed off. This is done by adding
-+Signed-off-by: Your Real Name <your@email.address>+ at the end of the
-commit message. +git commit -s+ does that for you, if configured
-properly. The +Signed-off-by+ tag means that you publish the patch
+`Signed-off-by: Your Real Name <your@email.address>` at the end of the
+commit message. `git commit -s` does that for you, if configured
+properly. The `Signed-off-by` tag means that you publish the patch
 under the Buildroot license (i.e. GPL-2.0+, except for package patches,
 which have the upstream license), and that you are allowed to do so.
-See http://developercertificate.org/[the Developer Certificate of
-Origin] for details.
+See [the Developer Certificate of
+Origin](http://developercertificate.org/) for details.
 
 To give credits to who sponsored the creation of a patch or the process of
 upstreaming it, you may use
-https://datatracker.ietf.org/doc/html/rfc5233[email subaddressing] for
-your git identity (i.e. what is used as commit author and email +From:+
+[email subaddressing](https://datatracker.ietf.org/doc/html/rfc5233) for
+your git identity (i.e. what is used as commit author and email `From:`
 field, as well as your Signed-off-by tag); add suffix to the local part,
 separated from it by a plus `+` sign. E.g.:
 
-* for a company which sponsored the submitted work, use the company name
+- for a company which sponsored the submitted work, use the company name
   as the detail (suffix) part:
-+
-`Your-Name Your-Surname <your-name.your-surname+companyname@mail.com>`
 
-* for an individual who sponsored the submitted work, use
+  `Your-Name Your-Surname <your-name.your-surname+companyname@mail.com>`
+
+- for an individual who sponsored the submitted work, use
   their name and surname:
-+
-`Your-Name Your-Surname <your-name.your-surname+their-name.their-surname@mail.com>`
+
+  `Your-Name Your-Surname <your-name.your-surname+their-name.their-surname@mail.com>`
 
 Alternatively, especially if your email server does not support
 subaddressing, you can include the sponsor in your author name in
@@ -270,26 +279,24 @@ parentheses, e.g. "Your Name (Sponsor Name)".
 
 When adding new packages, you should submit every package in a
 separate patch. This patch should have the update to
-+package/Config.in+, the package +Config.in+ file, the +.mk+ file, the
-+.hash+ file, any init script, and all package patches. If the package
+`package/Config.in`, the package `Config.in` file, the `.mk` file, the
+`.hash` file, any init script, and all package patches. If the package
 has many sub-options, these are sometimes better added as separate
 follow-up patches. The summary line should be something like
-+<packagename>: new package+. The body of the commit message can be
+`<packagename>: new package`. The body of the commit message can be
 empty for simple packages, or it can contain the description of the
 package (like the Config.in help text). If anything special has to be
 done to build the package, this should also be explained explicitly in
 the commit message body.
 
 When you bump a package to a new version, you should also submit a
-separate patch for each package. Don't forget to update the +.hash+
+separate patch for each package. Don't forget to update the `.hash`
 file, or add it if it doesn't exist yet. Also don't forget to check if
-the +_LICENSE+ and +_LICENSE_FILES+ are still valid. If the hash of a
+the `_LICENSE` and `_LICENSE_FILES` are still valid. If the hash of a
 license file changed, please include a note in the commit message
 about what changed, ideally with a link to the upstream commit. The
-summary line should be something like +<packagename>: bump to version
-<new version>+. If the new version only contains security updates
-compared to the existing one, the summary should be +<packagename>:
-security bump to version <new version>+ and the commit message body
+summary line should be something like `<packagename>: bump to version <new version>`. If the new version only contains security updates
+compared to the existing one, the summary should be `<packagename>: security bump to version <new version>` and the commit message body
 should show the CVE numbers that are fixed. If some package patches
 can be removed in the new version, it should be explained explicitly
 why they can be removed, preferably with the upstream commit ID. Also
@@ -299,96 +306,96 @@ configure options that no longer exist or are no longer needed.
 If you are interested in getting notified of build failures and of
 further changes in the packages you added or modified, please add
 yourself to the DEVELOPERS file. This should be done in the same patch
-creating or modifying the package. See xref:DEVELOPERS[the DEVELOPERS file]
+creating or modifying the package. See [the DEVELOPERS file](#DEVELOPERS)
 for more information.
 
 Buildroot provides a handy tool to check for common coding style
-mistakes on files you created or modified, called +check-package+ (see
-xref:check-package[] for more information).
+mistakes on files you created or modified, called `check-package` (see
+[](#check-package) for more information).
 
-==== Preparing a patch series
+### Preparing a patch series
 
-Starting from the changes committed in your local git view, _rebase_
+Starting from the changes committed in your local git view, *rebase*
 your development branch on top of the upstream tree before generating
 a patch set. To do so, run:
 
-----
+```
 $ git fetch --all --tags
 $ git rebase origin/master
-----
+```
 
 Now check the coding style for the changes you committed:
 
-----
+```
 $ utils/docker-run make check-package
-----
+```
 
-This command (unlike calling +utils/check-package+ directly) will also warn
-about any stale entries in the +.checkpackageignore+ file that your patches
+This command (unlike calling `utils/check-package` directly) will also warn
+about any stale entries in the `.checkpackageignore` file that your patches
 might have resolved. If this is the case, make sure to remove those lines
-from +.checkpackageignore+ as well.
+from `.checkpackageignore` as well.
 
 Now, you are ready to generate then submit your patch set. To generate it, run:
 
-----
+```
 $ git format-patch -M -n -s -o outgoing origin/master
-----
+```
 
-This will generate patch files in the +outgoing+ subdirectory,
-automatically adding the +Signed-off-by+ line.
+This will generate patch files in the `outgoing` subdirectory,
+automatically adding the `Signed-off-by` line.
 
 Once patch files are generated, you can review/edit the commit message
 before submitting them, using your favorite text editor.
 
 Buildroot provides a handy tool to know to whom your patches should be
-sent, called +get-developers+ (see xref:DEVELOPERS[] for more
+sent, called `get-developers` (see [](#DEVELOPERS) for more
 information). This tool reads your patches and outputs the appropriate
-+git send-email+ command to use:
+`git send-email` command to use:
 
-----
+```
 $ ./utils/get-developers outgoing/*
-----
+```
 
-Use the output of +get-developers+ to send your patches:
+Use the output of `get-developers` to send your patches:
 
-----
+```
 $ git send-email --to buildroot@buildroot.org --cc bob --cc alice outgoing/*
-----
+```
 
-Alternatively, +get-developers -e+ can be used directly with the
-+--cc-cmd+ argument to +git send-email+ to automatically CC the
+Alternatively, `get-developers -e` can be used directly with the
+`--cc-cmd` argument to `git send-email` to automatically CC the
 affected developers:
 
-----
+```
 $ git send-email --to buildroot@buildroot.org \
       --cc-cmd './utils/get-developers -e' origin/master
-----
+```
 
-+git+ can be configured to automatically do this out of the box with:
+`git` can be configured to automatically do this out of the box with:
 
-----
+```
 $ git config sendemail.to buildroot@buildroot.org
 $ git config sendemail.ccCmd "$(pwd)/utils/get-developers -e"
-----
+```
 
 And then just do:
 
-----
+```
 $ git send-email origin/master
-----
+```
 
-Note that +git+ should be configured to use your mail account.
-To configure +git+, see +man git-send-email+ or https://git-send-email.io/.
+Note that `git` should be configured to use your mail account.
+To configure `git`, see `man git-send-email` or <https://git-send-email.io/>.
 
 The mail account used has to be subscribed to the mailing list,
 otherwise your message will be automatically rejected.
 
-If you do not use +git send-email+, make sure posted *patches are not
-line-wrapped*, otherwise they cannot easily be applied. In such a case,
-fix your e-mail client, or better yet, learn to use +git send-email+.
+If you do not use `git send-email`, make sure posted **patches are not
+line-wrapped**, otherwise they cannot easily be applied. In such a case,
+fix your e-mail client, or better yet, learn to use `git send-email`.
 
-https://sr.ht also has a light-weight UI for
-https://man.sr.ht/git.sr.ht/#sending-patches-upstream[preparing patchseries]
+<https://sr.ht> also has a light-weight UI for
+[preparing patchseries](https://man.sr.ht/git.sr.ht/#sending-patches-upstream)
 and can also send out the patches for you. There are a few drawbacks to
 this, as you cannot edit your patches' status in Patchwork and you
 currently can't edit your display name with which the match emails are
@@ -396,39 +403,38 @@ sent out but it is an option if you cannot get git send-email to work
 with your mail provider (i.e. O365); it shall not be considered the
 official way of sending patches, but just a fallback.
 
-==== Cover letter
+### Cover letter
 
 If you want to present the whole patch set in a separate mail, add
-+--cover-letter+ to the +git format-patch+ command (see +man
-git-format-patch+ for further information). This will generate a
+`--cover-letter` to the `git format-patch` command (see `man git-format-patch` for further information). This will generate a
 template for an introduction e-mail to your patch series.
 
-A 'cover letter' may be useful to introduce the changes you propose
+A *cover letter* may be useful to introduce the changes you propose
 in the following cases:
 
-* large number of commits in the series;
+- large number of commits in the series;
 
-* deep impact of the changes in the rest of the project;
+- deep impact of the changes in the rest of the project;
 
-* RFC footnote:[RFC: (Request for comments) change proposal];
+- RFC [^1];
 
-* whenever you feel it will help presenting your work, your choices,
+- whenever you feel it will help presenting your work, your choices,
   the review process, etc.
 
-==== Patches for maintenance branches
+### Patches for maintenance branches
 
 When fixing bugs on a maintenance branch, bugs should be fixed on the
 master branch first. The commit log for such a patch may then contain a
 post-commit note specifying what branches are affected:
 
-----
+```
 package/foo: fix stuff
 
 Signed-off-by: Your Real Name <your@email.address>
 ---
 Backport to: 2020.02.x, 2020.05.x
 (2020.08.x not affected as the version was bumped)
-----
+```
 
 Those changes will then be backported by a maintainer to the affected
 branches.
@@ -436,17 +442,17 @@ branches.
 However, some bugs may apply only to a specific release, for example
 because it is using an older version of a package. In that case, patches
 should be based off the maintenance branch, and the patch subject prefix
-must include the maintenance branch name (for example "[PATCH 2020.02.x]").
-This can be done with the +git format-patch+ flag +--subject-prefix+:
+must include the maintenance branch name (for example "\[PATCH 2020.02.x\]").
+This can be done with the `git format-patch` flag `--subject-prefix`:
 
-----
+```
 $ git format-patch --subject-prefix "PATCH 2020.02.x" \
     -M -s -o outgoing origin/2020.02.x
-----
+```
 
-Then send the patches with +git send-email+, as described above.
+Then send the patches with `git send-email`, as described above.
 
-==== Patch revision changelog
+### Patch revision changelog
 
 When improvements are requested, the new revision of each commit
 should include a changelog of the modifications between each
@@ -454,23 +460,23 @@ submission. Note that when your patch series is introduced by a cover
 letter, an overall changelog may be added to the cover letter in
 addition to the changelog in the individual commits.
 The best thing to rework a patch series is by interactive rebasing:
-+git rebase -i origin/master+. Consult the git manual for more
+`git rebase -i origin/master`. Consult the git manual for more
 information.
 
 When added to the individual commits, this changelog is added when
-editing the commit message. Below the +Signed-off-by+ section, add
-+---+ and your changelog.
+editing the commit message. Below the `Signed-off-by` section, add
+`---` and your changelog.
 
 Although the changelog will be visible for the reviewers in the mail
 thread, as well as in
-https://patchwork.buildroot.org/project/buildroot/list/[patchwork], +git+
-will automatically ignores lines below +---+ when the patch will be
+[patchwork](https://patchwork.buildroot.org/project/buildroot/list/), `git`
+will automatically ignores lines below `---` when the patch will be
 merged. This is the intended behavior: the changelog is not meant to
-be preserved forever in the +git+ history of the project.
+be preserved forever in the `git` history of the project.
 
 Hereafter the recommended layout:
 
-----
+```
 Patch title: short explanation, max 72 chars
 
 A paragraph that explains the problem, and how it manifests itself. If
@@ -493,55 +499,56 @@ Changes v2 -> v3:
 Changes v1 -> v2:
   - alpha bravo  (suggested by John)
   - charly delta
-----
+```
 
 Any patch revision should include the version number. The version number
-is simply composed of the letter +v+ followed by an +integer+ greater or
+is simply composed of the letter `v` followed by an `integer` greater or
 equal to two (i.e. "PATCH v2", "PATCH v3" ...).
 
-This can be easily handled with +git format-patch+ by using the option
-+--subject-prefix+:
+This can be easily handled with `git format-patch` by using the option
+`--subject-prefix`:
 
-----
+```
 $ git format-patch --subject-prefix "PATCH v4" \
     -M -s -o outgoing origin/master
-----
+```
 
-Since git version 1.8.1, you can also use +-v <n>+ (where <n> is the
+Since git version 1.8.1, you can also use `-v <n>` (where \<n\> is the
 version number):
 
-----
+```
 $ git format-patch -v4 -M -s -o outgoing origin/master
-----
+```
 
 When you provide a new version of a patch, please mark the old one as
 superseded in
-https://patchwork.buildroot.org/project/buildroot/list/[patchwork]. You
+[patchwork](https://patchwork.buildroot.org/project/buildroot/list/). You
 need to create an account on
-https://patchwork.buildroot.org/project/buildroot/list/[patchwork] to be
+[patchwork](https://patchwork.buildroot.org/project/buildroot/list/) to be
 able to modify the status of your patches. Note that you can only change
 the status of patches you submitted yourself, which means the email
 address you register in
-https://patchwork.buildroot.org/project/buildroot/list/[patchwork] should
+[patchwork](https://patchwork.buildroot.org/project/buildroot/list/) should
 match the one you use for sending patches to the mailing list.
 
-You can also add the +--in-reply-to=<message-id>+ option when
+You can also add the `--in-reply-to=<message-id>` option when
 submitting a patch to the mailing list. The id of the mail to reply to
 can be found under the "Message Id" tag on
-https://patchwork.buildroot.org/project/buildroot/list/[patchwork]. The
-advantage of *in-reply-to* is that patchwork will automatically mark
+[patchwork](https://patchwork.buildroot.org/project/buildroot/list/). The
+advantage of **in-reply-to** is that patchwork will automatically mark
 the previous version of the patch as superseded.
 
-[[reporting-bugs]]
-=== Reporting issues/bugs or getting help
+(reporting-bugs)=
+
+## Reporting issues/bugs or getting help
 
 Before reporting any issue, please check in
-xref:community-resources[the mailing list archive] whether someone has
+[the mailing list archive](#community-resources) whether someone has
 already reported and/or fixed a similar problem.
 
 However you choose to report bugs or get help, either by
-opening a bug in the xref:community-resources[bug tracker] or by
-xref:community-resources[sending a mail to the mailing list], there are
+opening a bug in the [bug tracker](#community-resources) or by
+[sending a mail to the mailing list](#community-resources), there are
 a number of details to provide in order to help people reproduce and
 find a solution to the issue.
 
@@ -550,49 +557,57 @@ that case, what would you need?
 
 Here is a short list of details to provide in such case:
 
-* host machine (OS/release)
-* version of Buildroot
-* target for which the build fails
-* package(s) for which the build fails
-* the command that fails and its output
-* any information you think that may be relevant
+- host machine (OS/release)
 
-Additionally, you should add the +.config+ file (or if you know how, a
-+defconfig+; see xref:customize-store-buildroot-config[]).
+- version of Buildroot
+
+- target for which the build fails
+
+- package(s) for which the build fails
+
+- the command that fails and its output
+
+- any information you think that may be relevant
+
+Additionally, you should add the `.config` file (or if you know how, a
+`defconfig`; see [](#customize-store-buildroot-config)).
 
 If some of these details are too large, do not hesitate to use a
 pastebin service. Note that not all available pastebin services will
 preserve Unix-style line terminators when downloading raw pastes.
 Following pastebin services are known to work correctly:
 
-- https://gist.github.com/
-- https://paste.sr.ht/
+- <https://gist.github.com/>
 
-=== Using the runtime tests framework
+- <https://paste.sr.ht/>
+
+## Using the runtime tests framework
 
 Buildroot includes a run-time testing framework built upon Python
 scripting and QEMU runtime execution. The goals of the framework are
 the following:
 
-* build a well defined Buildroot configuration
-* optionally, verify some properties of the build output
-* optionally, boot the build results under Qemu, and verify that a
+- build a well defined Buildroot configuration
+
+- optionally, verify some properties of the build output
+
+- optionally, boot the build results under Qemu, and verify that a
   given feature is working as expected
 
 The entry point to use the runtime tests framework is the
-+support/testing/run-tests+ tool, which has a series of options
-documented in the tool's help '-h' description. Some common options
+`support/testing/run-tests` tool, which has a series of options
+documented in the tool's help *-h* description. Some common options
 include setting the download folder, the output folder, keeping build
 output, and for multiple test cases, you can set the JLEVEL for each.
 
 Here is an example walk through of running a test case.
 
-* For a first step, let us see what all the test case options are. The test
-cases can be listed by executing +support/testing/run-tests -l+. These tests
-can all be run individually during test development from the console. Both
-one at a time and selectively as a group of a subset of tests.
+- For a first step, let us see what all the test case options are. The test
+  cases can be listed by executing `support/testing/run-tests -l`. These tests
+  can all be run individually during test development from the console. Both
+  one at a time and selectively as a group of a subset of tests.
 
-----
+```
 $ support/testing/run-tests -l
 List of tests
 test_run (tests.utils.test_check_package.TestCheckPackage)
@@ -619,11 +634,11 @@ test_run (tests.init.test_busybox.TestInitSystemBusyboxRwNet) ... ok
 Ran 157 tests in 0.021s
 
 OK
-----
+```
 
-* Then, to run one test case:
+- Then, to run one test case:
 
-----
+```
 $ support/testing/run-tests -d dl -o output_folder -k tests.init.test_busybox.TestInitSystemBusyboxRw
 15:03:26 TestInitSystemBusyboxRw                  Starting
 15:03:28 TestInitSystemBusyboxRw                  Building
@@ -633,90 +648,90 @@ $ support/testing/run-tests -d dl -o output_folder -k tests.init.test_busybox.Te
 Ran 1 test in 301.140s
 
 OK
-----
+```
 
 The standard output indicates if the test is successful or not. By
 default, the output folder for the test is deleted automatically
-unless the option +-k+ is passed to *keep* the output directory.
+unless the option `-k` is passed to **keep** the output directory.
 
-==== Creating a test case
+### Creating a test case
 
 Within the Buildroot repository, the testing framework is organized at the
-top level in +support/testing/+ by folders of +conf+, +infra+ and +tests+.
-All the test cases live under the +tests+ folder and are organized in various
+top level in `support/testing/` by folders of `conf`, `infra` and `tests`.
+All the test cases live under the `tests` folder and are organized in various
 folders representing the category of test.
 
 The best way to get familiar with how to create a test case is to look
-at a few of the basic file system +support/testing/tests/fs/+ and init
-+support/testing/tests/init/+ test scripts. Those tests give good
+at a few of the basic file system `support/testing/tests/fs/` and init
+`support/testing/tests/init/` test scripts. Those tests give good
 examples of a basic tests that include both checking the build
 results, and doing runtime tests. There are other more advanced cases
-that use things like nested +br2-external+ folders to provide
+that use things like nested `br2-external` folders to provide
 skeletons and additional packages.
 
 Creating a basic test case involves:
 
-* Defining a test class that inherits from +infra.basetest.BRTest+
+- Defining a test class that inherits from `infra.basetest.BRTest`
 
-* Defining the +config+ member of the test class, to the Buildroot
+- Defining the `config` member of the test class, to the Buildroot
   configuration to build for this test case. It can optionally rely on
   configuration snippets provided by the runtime test infrastructure:
-  +infra.basetest.BASIC_TOOLCHAIN_CONFIG+ to get a basic
+  `infra.basetest.BASIC_TOOLCHAIN_CONFIG` to get a basic
   architecture/toolchain configuration, and
-  +infra.basetest.MINIMAL_CONFIG+ to not build any filesystem. The
-  advantage of using +infra.basetest.BASIC_TOOLCHAIN_CONFIG+ is that a
+  `infra.basetest.MINIMAL_CONFIG` to not build any filesystem. The
+  advantage of using `infra.basetest.BASIC_TOOLCHAIN_CONFIG` is that a
   matching Linux kernel image is provided, which allows to boot the
   resulting image in Qemu without having to build a Linux kernel image
   as part of the test case, therefore significantly decreasing the build
   time required for the test case.
 
-* Implementing a +def test_run(self):+ function to implement the
+- Implementing a `def test_run(self):` function to implement the
   actual tests to run after the build has completed. They may be tests
   that verify the build output, by running command on the host using
-  the +run_cmd_on_host()+ helper function. Or they may boot the
-  generated system in Qemu using the +Emulator+ object available as
-  +self.emulator+ in the test case. For example +self.emulator.boot()+
-  allows to boot the system in Qemu, +self.emulator.login()+ allows to
-  login, +self.emulator.run()+ allows to run shell commands inside
+  the `run_cmd_on_host()` helper function. Or they may boot the
+  generated system in Qemu using the `Emulator` object available as
+  `self.emulator` in the test case. For example `self.emulator.boot()`
+  allows to boot the system in Qemu, `self.emulator.login()` allows to
+  login, `self.emulator.run()` allows to run shell commands inside
   Qemu.
 
-After creating the test script, add yourself to the +DEVELOPERS+ file to
+After creating the test script, add yourself to the `DEVELOPERS` file to
 be the maintainer of that test case.
 
-==== Debugging a test case
+### Debugging a test case
 
-When a test case runs, the +output_folder+ will contain the following:
+When a test case runs, the `output_folder` will contain the following:
 
-----
+```
 $ ls output_folder/
 TestInitSystemBusyboxRw/
 TestInitSystemBusyboxRw-build.log
 TestInitSystemBusyboxRw-run.log
-----
+```
 
-+TestInitSystemBusyboxRw/+ is the Buildroot output directory, and it
-is preserved only if the +-k+ option is passed.
+`TestInitSystemBusyboxRw/` is the Buildroot output directory, and it
+is preserved only if the `-k` option is passed.
 
-+TestInitSystemBusyboxRw-build.log+ is the log of the Buildroot build.
+`TestInitSystemBusyboxRw-build.log` is the log of the Buildroot build.
 
-+TestInitSystemBusyboxRw-run.log+ is the log of the Qemu boot and
+`TestInitSystemBusyboxRw-run.log` is the log of the Qemu boot and
 test. This file will only exist if the build was successful and the
 test case involves booting under Qemu.
 
 If you want to manually run Qemu to do manual tests of the build
-result, the first few lines of +TestInitSystemBusyboxRw-run.log+
+result, the first few lines of `TestInitSystemBusyboxRw-run.log`
 contain the Qemu command line to use.
 
 You can also make modifications to the current sources inside the
-+output_folder+ (e.g. for debug purposes) and rerun the standard
+`output_folder` (e.g. for debug purposes) and rerun the standard
 Buildroot make targets (in order to regenerate the complete image with
 the new modifications) and then rerun the test.
 
-==== Runtime tests and Gitlab CI
+### Runtime tests and Gitlab CI
 
 All runtime tests are regularly executed by Buildroot Gitlab CI
 infrastructure, see .gitlab.yml and
-https://gitlab.com/buildroot.org/buildroot/-/jobs.
+<https://gitlab.com/buildroot.org/buildroot/-/jobs>.
 
 You can also use Gitlab CI to test your new test cases, or verify that
 existing tests continue to work after making changes in Buildroot.
@@ -728,34 +743,36 @@ on Gitlab.
 The name of the branch that you push will determine if a Gitlab CI
 pipeline will be triggered or not, and for which test cases.
 
-In the examples below, the <name> component of the branch name is an
+In the examples below, the \<name\> component of the branch name is an
 arbitrary string you choose.
 
-* To trigger all run-test test case jobs, push a branch that ends with
-  +-runtime-tests+:
+- To trigger all run-test test case jobs, push a branch that ends with
+  `-runtime-tests`:
 
-----
+```
  $ git push gitlab HEAD:<name>-runtime-tests
-----
+```
 
-* To trigger one or several test case jobs, push a branch that ends
+- To trigger one or several test case jobs, push a branch that ends
   with the complete test case name
-  (+tests.init.test_busybox.TestInitSystemBusyboxRo+) or with the name
-  of a category of tests (+tests.init.test_busybox+):
+  (`tests.init.test_busybox.TestInitSystemBusyboxRo`) or with the name
+  of a category of tests (`tests.init.test_busybox`):
 
-----
+```
  $ git push gitlab HEAD:<name>-<test case name>
-----
+```
 
 Example to run one test:
 
-----
+```
  $ git push gitlab HEAD:foo-tests.init.test_busybox.TestInitSystemBusyboxRo
-----
+```
 
 Examples to run several tests part of the same group:
 
-----
+```
  $ git push gitlab HEAD:foo-tests.init.test_busybox
  $ git push gitlab HEAD:foo-tests.init
-----
+```
+
+[^1]: RFC: (Request for comments) change proposal
