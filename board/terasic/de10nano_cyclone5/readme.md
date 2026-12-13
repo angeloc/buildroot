@@ -1,24 +1,27 @@
-Terasic DE10 Nano Development Board
+# Terasic DE10 Nano Development Board
 
-Intro
-=====
+## Intro
 
-More information about this board can be found here:
-https://rocketboards.org/foswiki/Documentation/DE10NanoDevelopmentBoard
+More information about this board can be found here:\
+<https://rocketboards.org/foswiki/Documentation/DE10NanoDevelopmentBoard>
 
-Build
-=====
+## Build
 
 First, load socrates config for buildroot
 
-    make terasic_de10nano_cyclone5_defconfig
+```
+make terasic_de10nano_cyclone5_defconfig
+```
 
 Build everything
 
-    make
+```
+make
+```
 
 Following files will be generated in output/images
 
+```
 .
 ├── barebox-env
 ├── barebox-socfpga-de10_nano.img
@@ -30,9 +33,9 @@ Following files will be generated in output/images
 ├── sdcard.img
 ├── socfpga_cyclone5_de0_nano_soc.dtb
 └── zImage
+```
 
-Creating bootable SD card
-=========================
+## Creating bootable SD card
 
 Simply invoke
 
