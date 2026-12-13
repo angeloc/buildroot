@@ -1,11 +1,13 @@
-Wandboard
+# Wandboard
 
-http://www.wandboard.org
+<http://www.wandboard.org>
 
 To build a minimal support for this board:
 
-    $ make wandboard_defconfig
-    $ make
+```console
+$ make wandboard_defconfig
+$ make
+```
 
 Buildroot prepares a bootable "sdcard.img" image in the output/images/
 directory, ready to be dumped on an SD card.
