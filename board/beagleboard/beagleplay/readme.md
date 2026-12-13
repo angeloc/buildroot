@@ -1,21 +1,23 @@
-BeagleBoard's BeaglePlay
+# BeagleBoard's BeaglePlay
 
-Description
-===========
+## Description
 
 This configuration will build a complete image for the BeaglePlay
-board: https://www.beagleboard.org/boards/beagleplay
+board: <https://www.beagleboard.org/boards/beagleplay>
 
-How to Build
-============
+## How to Build
 
 Select the default configuration for the target:
 
-    $ make beagleplay_defconfig
+```console
+$ make beagleplay_defconfig
+```
 
 Optional: modify the configuration:
 
-    $ make menuconfig
+```console
+$ make menuconfig
+```
 
 NOTE: The AM625x processor has multiple security variants. You must
 ensure the matching tiboot3.bin is uses or the board will not boot.
@@ -24,16 +26,18 @@ the tiboot3-am62x-gp-evm.bin
 
 Build:
 
-    $ make
+```console
+$ make
+```
 
 To copy the resultimg output image file to an SD card use dd:
 
-    $ dd if=output/images/sdcard.img of=/dev/sdX bs=1M
+```console
+$ dd if=output/images/sdcard.img of=/dev/sdX bs=1M
+```
 
-How to Run
-==========
+## How to Run
 
 This configuration has both the boot/ and root/ partitions which is
 capable of booting from the bootloaders embedded in the eMMC as well
 as when using holding the USR button to boot from the SD card.
-
