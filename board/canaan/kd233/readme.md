@@ -1,11 +1,9 @@
-Canaan KD233 Board
-==================
+# Canaan KD233 Board
 
 The Canaan KD233 is a dual-core RISC-V 64-bits board based on the Canaan
 Kendryte K210 SoC.
 
-Prerequisite
-------------
+## Prerequisite
 
 In order to use the kflash utility to program this board, the user must have
 access to the board USB serial device file. The simplest way to do this is to
@@ -27,8 +25,7 @@ $ sudo usermod -a -G dialout $(whoami)
 
 To enable the above, it is sometimes necessary to logout and login again.
 
-Buildroot Configuration
------------------------
+## Buildroot Configuration
 
 Unlike other K210 based boards (Sipeed boards), U-Boot does not work on the
 KD233 board due to the different wiring for the SD-Card mmc controller. As such,
@@ -46,8 +43,7 @@ The configuration file will also compile and install the kflash and
 pyserial-miniterm host utilities to program bootable image files to the board
 and open a serial terminal console.
 
-Direct Linux Kernel Boot
--------------------------
+## Direct Linux Kernel Boot
 
 Using the canaan_kd233_defconfig configuration, the bootable kernel binary image
 is built as follows.
