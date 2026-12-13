@@ -1,7 +1,4 @@
-// -*- mode:doc; -*-
-// vim: set syntax=asciidoc:
-
-== About Buildroot
+# About Buildroot
 
 Buildroot is a tool that simplifies and automates the process of
 building a complete Linux system for an embedded system, using
@@ -22,5 +19,9 @@ ARM (both 32- and 64-bit), MIPS, PowerPC, RISC-V and more.
 Buildroot supports numerous processors and their variants; it also
 comes with default configurations for hundreds of boards available
 off-the-shelf. Besides this, a number of third-party projects are based on,
-or develop their BSP footnote:[BSP: Board Support Package] or
-SDK footnote:[SDK: Software Development Kit] on top of Buildroot.
+or develop their BSP [^1] or
+SDK [^2] on top of Buildroot.
+
+[^1]: BSP: Board Support Package
+
+[^2]: SDK: Software Development Kit
