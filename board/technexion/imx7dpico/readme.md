@@ -1,33 +1,34 @@
-****************************
-Technexion i.MX7D Pico board
-****************************
+# Technexion i.MX7D Pico board
 
 This file documents the Buildroot support for the Technexion i.MX7D Pico board.
 
-Build
-=====
+## Build
 
 First, configure Buildroot for the i.MX7D Pico board:
 
-  make imx7dpico_defconfig
+```
+make imx7dpico_defconfig
+```
 
 Build all components:
 
-  make
+```
+make
+```
 
 You will find in output/images/ the following files:
-  - imx7d-pico.dtb
-  - rootfs.ext4
-  - rootfs.tar
-  - sdcard.img
-  - u-boot-dtb.img
-  - SPL
-  - zImage
 
-Flash U-Boot and SPL
-=====
+- imx7d-pico.dtb
+- rootfs.ext4
+- rootfs.tar
+- sdcard.img
+- u-boot-dtb.img
+- SPL
+- zImage
 
-Note: This method is convenient for development purposes.
+## Flash U-Boot and SPL
+
+Note: This method is convenient for development purposes.\
 If the eMMC has already a U-Boot flashed with DFU support then
 the user can go to step 2 below in order to update U-Boot.
 
@@ -48,17 +49,21 @@ Copy SPL and u-boot-dtb.img to the imx_usb_loader folder.
 
 Load the SPL binary via USB:
 
+```console
 $ sudo ./imx_usb SPL
+```
 
 Load the u-boot-dtb.img binary via USB:
 
+```console
 $ sudo ./imx_usb u-boot-dtb.img
+```
 
 Then U-Boot starts and its messages appear in the console program.
 
 Use the default environment variables:
 
-=> env default -f -a
+=> env default -f -a\
 => saveenv
 
 Run the DFU agent so we can flash the new images using dfu-util tool:
@@ -67,9 +72,13 @@ Run the DFU agent so we can flash the new images using dfu-util tool:
 
 Flash SPL and u-boot-dtb.img into the eMMC running the following commands on a PC:
 
+```console
 $ sudo dfu-util -D SPL -a spl
+```
 
+```console
 $ sudo dfu-util -D u-boot-dtb.img -a u-boot
+```
 
 Remove power from the pico board.
 
@@ -77,8 +86,7 @@ Put pico board into normal boot mode.
 
 Power up the board and the new updated U-Boot should boot from eMMC.
 
-Flash the eMMC
-==============
+## Flash the eMMC
 
 In the U-Boot prompt lauch:
 
@@ -89,30 +97,34 @@ This will mount the eMMC content in the host PC as a mass storage device.
 To determine the device associated to the eMMC card have a look in the
 /proc/partitions file:
 
-  cat /proc/partitions
+```
+cat /proc/partitions
+```
 
 Buildroot prepares a bootable "sdcard.img" image in the output/images/
 directory, ready to be dumped on the eMMC card. Launch the following
 command as root:
 
-  dd if=output/images/sdcard.img of=/dev/<your-sd-device>
+```
+dd if=output/images/sdcard.img of=/dev/<your-sd-device>
+```
 
-*** WARNING! This will destroy all the eMMC content. Use with care! ***
+\*\*\* WARNING! This will destroy all the eMMC content. Use with care! \*\*\*
 
 For details about the medium image layout, see the definition in
 board/freescale/common/imx/genimage.cfg.template.
 
-Boot the i.MX7D Pico board
-==========================
+## Boot the i.MX7D Pico board
 
 To boot your newly created system:
+
 - put a micro USB cable into the Debug USB Port and connect using a terminal
   emulator at 115200 bps, 8n1;
 - power on the board.
 
-Using Wifi
-==========
+## Using Wifi
 
+```console
 # modprobe brcmfmac
 # iwconfig wlan0 essid ACCESSPOINTNAME
 # wpa_passphrase ACCESSPOINTNAME > /etc/wpa.conf
@@ -120,5 +132,6 @@ Using Wifi
 # wpa_supplicant -Dwext -iwlan0 -c /etc/wpa.conf &
 # udhcpc -i wlan0
 # ping buildroot.org
+```
 
 Enjoy!
