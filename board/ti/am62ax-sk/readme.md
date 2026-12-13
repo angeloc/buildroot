@@ -1,21 +1,23 @@
-Texas Instuments SK-AM62A Test and Development Board
+# Texas Instuments SK-AM62A Test and Development Board
 
-Description
-===========
+## Description
 
 This configuration will build a complete image for the TI SK-AM62A
-board: https://www.ti.com/tool/SK-AM62A-LP
+board: <https://www.ti.com/tool/SK-AM62A-LP>
 
-How to Build
-============
+## How to Build
 
 Select the default configuration for the target:
 
+```console
 $ make ti_am62ax_sk_defconfig
+```
 
 Optional: modify the configuration:
 
+```console
 $ make menuconfig
+```
 
 IMPORTANT: make sure to use the tiboot3 firmware that match with the TI
 K3 SoC boot ROM (tiboot3-am62ax-{gp/hs-fs/hs}-evm.bin) used on the board.
@@ -24,14 +26,17 @@ security variant we want to use.
 
 Build:
 
+```console
 $ make
+```
 
 To copy the resultimg output image file to an SD card use dd:
 
+```console
 $ dd if=output/images/sdcard.img of=/dev/sdX bs=1M
+```
 
-How to Run
-==========
+## How to Run
 
 Insert the SD card into the SK-AM62A board, and power it up through the
 USB Type-C connector. The system should come up. You can use a
