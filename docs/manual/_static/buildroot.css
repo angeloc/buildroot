@@ -1,0 +1,4 @@
+/* The logo has a transparent background: keep it small in the sidebar */
+.wy-side-nav-search > a img.logo {
+	max-width: 120px;
+}

@@ -15,7 +15,7 @@ major=`echo "$version" | cut -d. -f1`
 minor=`echo "$version" | cut -d. -f2`
 bugfix=`echo "$version" | cut -d. -f3`
 
-# To generate the manual, we need asciidoc >= 8.6.3
+# To generate asciidoc documents, we need asciidoc >= 8.6.3
 major_min=8
 minor_min=6
 bugfix_min=3

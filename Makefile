@@ -1221,8 +1221,8 @@ help:
 	@echo
 	@echo 'Documentation:'
 	@echo '  manual                 - build manual in all formats'
-	@echo '  manual-html            - build manual in HTML'
-	@echo '  manual-split-html      - build manual in split HTML'
+	@echo '  manual-html            - build manual in HTML, one page per chapter'
+	@echo '  manual-split-html      - same as manual-html'
 	@echo '  manual-pdf             - build manual in PDF'
 	@echo '  manual-text            - build manual in text'
 	@echo '  manual-epub            - build manual in ePub'
