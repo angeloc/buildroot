@@ -630,7 +630,7 @@ F:	package/znc/
 N:	Cédric Le Goater <clg@kaod.org>
 F:	board/aspeed/
 F:	board/qemu/ppc-bamboo/
-F:	board/qemu/ppc64le-powernv8/readme.txt
+F:	board/qemu/ppc64le-powernv8/readme.md
 F:	configs/aspeed*
 F:	configs/qemu_ppc_bamboo_defconfig
 F:	configs/qemu_ppc64le_powernv8_defconfig
