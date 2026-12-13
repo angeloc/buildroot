@@ -14,3 +14,6 @@
 *~
 *.pyc
 /br.log
+
+# Board pages made when the manual is built
+/docs/manual/boards/
