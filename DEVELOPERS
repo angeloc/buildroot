@@ -961,7 +961,7 @@ F:	package/bayer2rgb-neon/
 F:	package/gstreamer1/gst1-plugins-bayer2rgb-neon/
 
 N:	Eric Le Bihan <eric.le.bihan.dev@free.fr>
-F:	docs/manual/adding-packages-meson.adoc
+F:	docs/manual/adding-packages-meson.md
 F:	package/adwaita-icon-theme/
 F:	package/darkhttpd/
 F:	package/eudev/
