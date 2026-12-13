@@ -44,6 +44,21 @@ create a directory `board/<manufacturer>` and a subdirectory
 and configurations in these directories, and reference them from the main
 Buildroot configuration. Refer to {ref}`customize` for more details.
 
+Also add a `readme.md` file in the board directory. It is written in
+Markdown and tells how to build, install and boot the system on the
+board. The HTML manual shows every board readme in its "Boards"
+section, with the defconfigs that use it.
+
+The readme is also the place for what goes beyond the minimal
+defconfig, for example the packages needed to get a graphics stack
+working. This keeps the defconfigs minimal.
+
+A board readme written in plain text can be converted to Markdown with:
+
+```
+ $ utils/docs-to-markdown readme board/<manufacturer>/<boardname>/readme.txt
+```
+
 Before submitting patches for new boards it is recommended to test it by
 building it using latest gitlab-CI docker container. To do this use
 `utils/docker-run` script and inside it issue these commands:

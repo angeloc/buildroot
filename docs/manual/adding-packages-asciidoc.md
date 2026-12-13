@@ -2,9 +2,11 @@
 
 # Infrastructure for asciidoc documents
 
-The Buildroot manual, which you are currently reading, is entirely written
-using the [AsciiDoc](http://asciidoc.org/) mark-up syntax. The manual is then
-rendered to many formats:
+The Buildroot manual is written in Markdown and built with Sphinx. For
+the documents of a br2-external tree, Buildroot also has an
+infrastructure to render documents written with the
+[AsciiDoc](http://asciidoc.org/) mark-up syntax, as for packages. The
+documents can be rendered to many formats:
 
 - html
 
@@ -16,14 +18,15 @@ rendered to many formats:
 
 - text
 
-Although Buildroot only contains one document written in AsciiDoc, there
-is, as for packages, an infrastructure for rendering documents using the
-AsciiDoc syntax.
+This infrastructure is available from a
+[br2-external tree](#outside-br-custom).
 
-Also as for packages, the AsciiDoc infrastructure is available from a
-[br2-external tree](#outside-br-custom). This allows documentation for
-a br2-external tree to match the Buildroot documentation, as it will be
-rendered to the same formats and use the same layout and theme.
+An AsciiDoc document can be converted to the Markdown used by the
+Buildroot manual with:
+
+```
+ $ utils/docs-to-markdown asciidoc my-document.adoc
+```
 
 ## `asciidoc-document` tutorial
 
