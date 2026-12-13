@@ -1,5 +1,4 @@
-STM32F469 Discovery
-===================
+# STM32F469 Discovery
 
 This tutorial describes how to use the predefined Buildroot
 configuration for the STM32F469 Discovery evaluation platform.
@@ -10,15 +9,17 @@ is needed.
 
 Kernel is based on tinyconfig.
 
-Building
---------
+## Building
 
-  make stm32f469_disco_xip_defconfig
-  make
+```
+make stm32f469_disco_xip_defconfig
+make
+```
 
-Flashing
---------
+## Flashing
 
-  ./board/stmicroelectronics/stm32f469-disco/flash_xip.sh output/
+```
+./board/stmicroelectronics/stm32f469-disco/flash_xip.sh output/
+```
 
 It will flash binary to internal flash memory.
