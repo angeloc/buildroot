@@ -1,39 +1,42 @@
-i.MX6ULZ BSH SMM M2
-==================
+# i.MX6ULZ BSH SMM M2
 
 This tutorial describes how to use the predefined Buildroot
 configuration for the i.MX6ULZ BSH SMM M2 board.
 
-Building
---------
+## Building
 
 Configure buildroot:
 
-  $ make imx6ulz_bsh_smm_m2_defconfig
+```console
+$ make imx6ulz_bsh_smm_m2_defconfig
+```
 
 Change settings to fit your needs (optional):
 
-  $ make menuconfig
+```console
+$ make menuconfig
+```
 
 Compile everything and build the rootfs image:
 
-  $ make
+```console
+$ make
+```
 
-
-Result of the build
--------------------
+## Result of the build
 
 After building, the output/images directory contains:
 
-  output/images/
-    ├── imx6ulz-bsh-smm-m2.dtb
-    ├── zImage
-    ├── nand-full.lst
-    ├── rootfs.ubifs
-    └── u-boot-with-spl.imx
+```
+output/images/
+  ├── imx6ulz-bsh-smm-m2.dtb
+  ├── zImage
+  ├── nand-full.lst
+  ├── rootfs.ubifs
+  └── u-boot-with-spl.imx
+```
 
-Preparing the board
--------------------
+## Preparing the board
 
 Plug the USB type A to micro B cable into the USB Debug
 Connector (DBG UART). Use serial port settings 115200 8N1
@@ -46,22 +49,24 @@ firmware using the Freescale/NXP UUU tool.
 Connect the power supply/adaptor to the DC Power Jack (labelled
 +5V).
 
-
-Flashing
---------
+## Flashing
 
 Power up the board by switching on the Power ON Switch, which is
 placed right next to the DC Jack.
 
 Enter the following U-Boot commands on the debug serial console:
 
-  $ nand erase.chip
-  $ reset
+```console
+$ nand erase.chip
+$ reset
+```
 
 Flash the built images directly to board’s memory. On your computer,
 run:
 
-  $ board/bsh/imx6ulz-bsh-smm-m2/flash.sh output/
+```console
+$ board/bsh/imx6ulz-bsh-smm-m2/flash.sh output/
+```
 
 It will flash the bootloader, the Device Tree Blob, the kernel image
 and the UBI root file system.
