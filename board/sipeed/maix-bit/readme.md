@@ -1,11 +1,9 @@
-Sipeed MAIX-Bit Board
-=====================
+# Sipeed MAIX-Bit Board
 
 The Sipeed MAXI-Bit board is a dual-core RISC-V 64-bits board based on the
 Canaan Kendryte K210 SoC.
 
-Prerequisite
-------------
+## Prerequisite
 
 In order to use the kflash utility to program this board, the user must have
 access to the board USB serial device file. The simplest way to do this is to
@@ -27,12 +25,11 @@ $ sudo usermod -a -G dialout $(whoami)
 
 To enable the above, it is sometimes necessary to logout and login again.
 
-Buildroot Configuration
------------------------
+## Buildroot Configuration
 
 Two buildroot configuration files are provided:
 
-(1) Direct Linux Kernel Boot
+1. Direct Linux Kernel Boot
 
 This is defined by the sipeed_maix_bit_defconfig configuration. This
 configuration allows building a bootable kernel image with a built-in initramfs
@@ -40,7 +37,7 @@ root file system (the board SD card is not used). The built kernel image can be
 flashed directly to the board ROM for direct booting. No boot loader is
 required.
 
-(2) U-Boot SD-Card Boot
+2. U-Boot SD-Card Boot
 
 The sipeed_maix_bit_sdcard_defconfig configuration allows building a kernel
 image with the root file system on the board SD card. U-Boot is used as the
@@ -50,8 +47,7 @@ Both configuration files will also compile and install the kflash and
 pyserial-miniterm host utilities to program bootable image files to the board
 and open a serial terminal console.
 
-Direct Linux Kernel Boot
--------------------------
+## Direct Linux Kernel Boot
 
 Using the sipeed_maix_bit_defconfig configuration, the bootable kernel binary
 image is built as follows.
@@ -151,9 +147,7 @@ $ output/host/bin/pyserial-miniterm --raw --eol=LF /dev/ttyUSB0 115200
 The options "--raw" and "--eol=LF" are added here to avoid a double carriage
 return each time a command is entered.
 
-
-U-Boot SD-Card Boot
--------------------
+## U-Boot SD-Card Boot
 
 The build procedure is similar to the direct Linux kernel boot case.
 
@@ -164,13 +158,13 @@ $ make
 
 The build process will generate two files under the output/images directory.
 
-* sdcard.img: The image file for the SD card filesystem. This image has 2
+- sdcard.img: The image file for the SD card filesystem. This image has 2
   partitions. The first partition is a vfat partition containing the kernel
   uImage and the board device tree binary. The second partition is the root
   filesystem with busybox installed. The second partition is formatted using
   ext2 (rev1).
 
-* uboot.bin: U-Boot bootable binary to load and boot the kernel from the SD
+- uboot.bin: U-Boot bootable binary to load and boot the kernel from the SD
   card.
 
 The SD card can be prepared by writing the sdcard.img file, as follows.
