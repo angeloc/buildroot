@@ -1,48 +1,53 @@
-**************************
-Freescale i.MX28 EVK board
-**************************
+# Freescale i.MX28 EVK board
 
 This file documents the Buildroot support for the Freescale i.MX28 EVK board.
 
 Read the i.MX28 Evaluation Kit Quick Start Guide [1] for an introduction to the
 board.
 
-Build
-=====
+## Build
 
 First, configure Buildroot for your i.MX28 EVK board:
 
-  make imx28evk_defconfig
+```
+make imx28evk_defconfig
+```
 
 Build all components:
 
-  make
+```
+make
+```
 
 You will find in ./output/images/ the following files:
-  - imx28-evk.dtb
-  - rootfs.tar
-  - u-boot.sd
-  - zImage
 
-Create a bootable SD card
-=========================
+- imx28-evk.dtb
+- rootfs.tar
+- u-boot.sd
+- zImage
+
+## Create a bootable SD card
 
 To determine the device associated to the SD card have a look in the
 /proc/partitions file:
 
-  cat /proc/partitions
+```
+cat /proc/partitions
+```
 
 Then, run the following command as root:
 
-*** WARNING! The command will destroy all the card content. Use with care! ***
+\*\*\* WARNING! The command will destroy all the card content. Use with care! \*\*\*
 
- sudo dd if=output/images/sdcard.img of=/dev/<your-microsd-device>
+```
+sudo dd if=output/images/sdcard.img of=/dev/<your-microsd-device>
+```
 
-Boot the i.MX28 EVK board
-=========================
+## Boot the i.MX28 EVK board
 
 To boot your newly created system (refer to the i.MX28 EVK Quick Start Guide
 [1] for guidance):
+
 - insert the SD card in the SD Card Socket 0 of the board;
 - verify that your i.MX28 EVK board jumpers and switches are set as mentioned
   in the i.MX28 EVK Quick Start Guide [1];
@@ -52,6 +57,6 @@ To boot your newly created system (refer to the i.MX28 EVK Quick Start Guide
 
 Enjoy!
 
-References
-==========
-[1] https://www.nxp.com/docs/en/user-guide/EVK_imx28_QuickStart.pdf
+## References
+
+[1] <https://www.nxp.com/docs/en/user-guide/EVK_imx28_QuickStart.pdf>
