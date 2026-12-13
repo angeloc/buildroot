@@ -2,7 +2,7 @@
 
 QEMU_BOARD_DIR="$(dirname "$0")"
 DEFCONFIG_NAME="$(basename "$2")"
-README_FILES="${QEMU_BOARD_DIR}/*/readme.txt"
+README_FILES="${QEMU_BOARD_DIR}/*/readme.*"
 START_QEMU_SCRIPT="${BINARIES_DIR}/start-qemu.sh"
 
 if [[ "${DEFCONFIG_NAME}" =~ ^"qemu_*" ]]; then
@@ -10,7 +10,7 @@ if [[ "${DEFCONFIG_NAME}" =~ ^"qemu_*" ]]; then
     exit 0
 fi
 
-# Search for "# qemu_*_defconfig" tag in all readme.txt files.
+# Search for "# qemu_*_defconfig" tag in all readme files.
 # Qemu command line on multilines using back slash are accepted.
 # shellcheck disable=SC2086 # glob over each readme file
 QEMU_CMD_LINE="$(sed -r ':a; /\\$/N; s/\\\n//; s/\t/ /; ta; /# '"${DEFCONFIG_NAME}"'$/!d; s/#.*//' ${README_FILES})"
