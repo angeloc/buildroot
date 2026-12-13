@@ -1,5 +1,6 @@
 Run the emulation with:
 
+```
 qemu-system-ppc64 \
     -M powernv10 \
     -kernel output/images/vmlinux \
@@ -10,5 +11,6 @@ qemu-system-ppc64 \
     -netdev user,id=net0 \
     -serial mon:stdio \
     -nographic # qemu_ppc64le_powernv10_defconfig
+```
 
 The login prompt will appear in the terminal window.
