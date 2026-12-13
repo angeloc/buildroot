@@ -1,15 +1,17 @@
-Cool Pi 4B
-==============
-https://www.cool-pi.com/product/cp4b/
+# Cool Pi 4B
 
-Build:
-======
-  $ make coolpi_4b_defconfig
-  $ make
+<https://www.cool-pi.com/product/cp4b/>
 
-Files created in output directory
-=================================
+# Build:
 
+```console
+$ make coolpi_4b_defconfig
+$ make
+```
+
+# Files created in output directory
+
+```
 output/images
 .
 output/images/
@@ -27,9 +29,9 @@ output/images/
 ├── sdcard.img
 ├── u-boot.bin
 └── u-boot-rockchip.bin
+```
 
-Creating bootable SD card:
-==========================
+# Creating bootable SD card:
 
 Simply invoke (as root)
 
@@ -37,21 +39,20 @@ sudo dd if=output/images/sdcard.img of=/dev/sdX && sync
 
 Where X is your SD card device.
 
-Booting:
-========
+# Booting:
 
-Serial console:
----------------
+## Serial console:
+
 The Cool Pi 4B has a 40-pin GPIO header.
 
 The Uart pins are as follows:
 
-pin 6:  gnd
-pin 8:  tx
+pin 6:  gnd\
+pin 8:  tx\
 pin 10: rx
 
 Baudrate for this board is 1500000.
 
-Login:
-------
+## Login:
+
 Enter 'root' as login user, and the prompt is ready.
