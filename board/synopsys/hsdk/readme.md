@@ -1,22 +1,31 @@
-Synopsys, Inc.
+Synopsys, Inc.\
 ARC HS Development Kit (HSDK)
 
-https://embarc.org/platforms.html
+<https://embarc.org/platforms.html>
 
-How to build it
-===============
+# How to build it
 
 Select the default configuration for the target:
+
+```console
 $ make snps_archs38_hsdk_defconfig
+```
 
 Optional: modify the configuration:
+
+```console
 $ make menuconfig
+```
 
 Build:
-$ make
 
-Result of the build
-===================
+```console
+$ make
+```
+
+# Result of the build
+
+```
 output/images/
 ├── boot.vfat
 ├── rootfs.ext2
@@ -25,9 +34,12 @@ output/images/
 ├── u-boot.bin
 ├── uboot-env.bin
 └── uImage
+```
 
 To copy the image file to the sdcard use dd:
+
+```console
 $ dd if=output/images/sdcard.img of=/dev/XXX
+```
 
-2018, Evgeniy Didin <Evgeniy.Didin@synopsys.com>
-
+2018, Evgeniy Didin \<Evgeniy.Didin@synopsys.com>
