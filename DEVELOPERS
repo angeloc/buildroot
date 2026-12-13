@@ -1005,7 +1005,7 @@ F:	package/optee-examples/
 F:	package/optee-test/
 
 N:	Eugen Hristev <ehristev@kernel.org>
-F:	board/atmel/readme.txt
+F:	board/atmel/readme.md
 F:	board/microchip/sama7g5ek/
 F:	configs/microchip_sama7g5ek*
 
