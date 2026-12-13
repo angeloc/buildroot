@@ -629,7 +629,7 @@ not start before `S40network`. The scripts are started in alphabetical
 order, so `S01syslogd` starts before `S01watchdogd`, and `S02sysctl`
 starts thereafter.
 
-```{literalinclude} S01syslogd
+```{literalinclude} ../../package/busybox/S01syslogd
 ```
 
 Scripts should use long form options where possible for clarity.

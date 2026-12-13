@@ -121,13 +121,13 @@ between distributions).
 
 - Documentation generation tools:
 
-  - `asciidoc`, version 8.6.3 or higher
+  - the Python packages listed in `docs/manual/requirements.txt`
 
-  - `w3m`
+  - LaTeX and `latexmk` (required for the pdf manual only)
 
-  - `python` with the `argparse` module (automatically present in 2.7+ and 3.2+)
-
-  - `dblatex` (required for the pdf manual only)
+  - `asciidoc`, version 8.6.3 or higher, `w3m` and `dblatex`, only for
+    the documents of br2-external trees (see
+    [](#asciidoc-documents-tutorial))
 
 - Graph generation tools:
 

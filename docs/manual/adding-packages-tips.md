@@ -223,7 +223,7 @@ need to do AUTORECONF).
 
 You can see on the release page if it's an uploaded tarball or a git tag:
 
-![](github_hash_mongrel2.png)
+![](../images/github_hash_mongrel2.png)
 
 - If it looks like the image above then it was uploaded by the
   maintainer and you should use that link (in that example:

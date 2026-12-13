@@ -221,11 +221,11 @@ image sdimage.img {
 
 ## The documentation
 
-The documentation uses the
-[asciidoc](https://asciidoc-py.github.io/) format.
+The documentation uses the [MyST](https://myst-parser.readthedocs.io/)
+flavor of Markdown, and is built with [Sphinx](https://www.sphinx-doc.org/).
 
-For further details about the asciidoc syntax, refer to
-<https://asciidoc-py.github.io/userguide.html>.
+For further details about the MyST syntax, refer to
+<https://myst-parser.readthedocs.io/en/latest/syntax/typography.html>.
 
 ## Support scripts
 
