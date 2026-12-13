@@ -1,15 +1,17 @@
-RADXA ROCK 5B
-==============
-https://wiki.radxa.com/Rock5/hardware/5b
+# RADXA ROCK 5B
 
-Build:
-======
-  $ make rock5b_defconfig
-  $ make
+<https://wiki.radxa.com/Rock5/hardware/5b>
 
-Files created in output directory
-=================================
+# Build:
 
+```console
+$ make rock5b_defconfig
+$ make
+```
+
+# Files created in output directory
+
+```
 output/images
 .
 ├── Image
@@ -22,9 +24,9 @@ output/images
 ├── sdcard.img
 ├── u-boot.bin
 └── u-boot-rockchip.bin
+```
 
-Creating bootable SD card:
-==========================
+# Creating bootable SD card:
 
 Simply invoke (as root)
 
@@ -32,26 +34,25 @@ sudo dd if=output/images/sdcard.img of=/dev/sdX && sync
 
 Where X is your SD card device.
 
-Booting:
-========
+# Booting:
 
-Serial console:
----------------
-The Rock 5B has a 40-pin GPIO header. Its layout can be seen here:
-https://wiki.radxa.com/Rock5/hardware/5b/gpio
+## Serial console:
+
+The Rock 5B has a 40-pin GPIO header. Its layout can be seen here:\
+<https://wiki.radxa.com/Rock5/hardware/5b/gpio>
 
 The Uart pins are as follows:
 
-pin 6:  gnd
-pin 8:  tx
+pin 6:  gnd\
+pin 8:  tx\
 pin 10: rx
 
 Baudrate for this board is 1500000.
 
-Login:
-------
+## Login:
+
 Enter 'root' as login user, and the prompt is ready.
 
-wiki link:
-----------
-https://forum.radxa.com/c/rock5
+## wiki link:
+
+<https://forum.radxa.com/c/rock5>
